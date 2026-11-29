@@ -2720,9 +2720,10 @@ function wire() {
 }
 
 /* ---------------- student sign-in (required before practice) ---------------- */
-const GUIDE_URL = 'https://fahmirahim0.github.io/praktifin/derivatives/guide.pdf';
+const PFB = /(^|\.)praktifin\.com$/.test(location.hostname) ? 'https://' + location.hostname + '/' : 'https://fahmirahim0.github.io/praktifin/';
+const GUIDE_URL = PFB + 'derivatives/guide.pdf';
 const guideLink = (cls) => `<a class="${cls || 'pk'} guide" href="${GUIDE_URL}" target="_blank" rel="noopener">User guide (PDF)</a>`;
-const VIDEO_URL = 'https://fahmirahim0.github.io/praktifin/videos/derivatives.html';
+const VIDEO_URL = PFB + 'videos/derivatives.html';
 const videoLink = (cls, txt) => `<a class="${cls || 'pk'} guide" href="${VIDEO_URL}" target="_blank" rel="noopener">${txt || 'Video guide'}</a>`;
 const ID_OK = (v) => { const t = String(v || '').trim(); return !t || /^[A-Za-z0-9\-\/]{3,20}$/.test(t); };
 const signedIn = () => !!(String(STUDENT.name || '').trim().length >= 3 && ID_OK(STUDENT.id));
@@ -6038,7 +6039,7 @@ welcomeHTML = function (edit) {
   const h = _welcomeHTMLsy(edit);
   if (edit) return h;
   return h.replace('<div class="row"><button type="button" class="btn primary" id="w-go">', SYNC.welcomeExtra() + '<div class="row"><button type="button" class="btn primary" id="w-go">')
-    .replace('<button type="button" class="btn" id="w-lect">Open in lecturer mode</button>', '<button type="button" class="btn" id="w-lect">Open in lecturer mode</button><a class="btn" href="https://fahmirahim0.github.io/praktifin/derivatives/class.html" target="_blank" rel="noopener">Class progress (lecturer)</a>');
+    .replace('<button type="button" class="btn" id="w-lect">Open in lecturer mode</button>', '<button type="button" class="btn" id="w-lect">Open in lecturer mode</button><a class="btn" href="' + PFB + 'derivatives/class.html" target="_blank" rel="noopener">Class progress (lecturer)</a>');
 };
 const _wireWelcomeSy = wireWelcome;
 wireWelcome = function (edit) {
@@ -6168,7 +6169,7 @@ welcomeHTML = function (edit) {
   if (edit) return h;
   return h.replace('Lecturer mode opens the questions without a student name. Nothing is marked or recorded, and you can choose the level.',
     'Lecturer mode opens the questions with their answers, without a student name. Nothing is marked or recorded. It needs your lecturer key and works on the website only.')
-    .replace('<div class="row"><button type="button" class="btn primary" id="w-go">', '<p class="lbl plain">By continuing you agree to the <a href="https://fahmirahim0.github.io/praktifin/terms.html" target="_blank" rel="noopener">Terms of use</a>.</p><div class="row"><button type="button" class="btn primary" id="w-go">')
+    .replace('<div class="row"><button type="button" class="btn primary" id="w-go">', '<p class="lbl plain">By continuing you agree to the <a href="' + PFB + 'terms.html" target="_blank" rel="noopener">Terms of use</a>.</p><div class="row"><button type="button" class="btn primary" id="w-go">')
     .replace('<button type="button" class="btn" id="w-lect">Open in lecturer mode</button>', '<input id="w-lkey" type="password" placeholder="Lecturer key" autocomplete="current-password" style="width:200px"><button type="button" class="btn" id="w-lect">Open in lecturer mode</button><span class="lbl plain" id="w-lmsg" aria-live="polite"></span>');
 };
 const _wireWelcomeFair = wireWelcome;
@@ -6228,7 +6229,7 @@ document.addEventListener('click', (e) => {
     FAIR.openReport({ qcode: code, topic: T().short, key: ST.topic });
   }
 });
-const TERMS_URL = 'https://fahmirahim0.github.io/praktifin/terms.html';
+const TERMS_URL = PFB + 'terms.html';
 (function () { const f = document.querySelector('.foot'); if (f && !f.querySelector('.ver')) f.insertAdjacentHTML('beforeend', ` <span class="ver">${APP_VERSION}.</span> <a href="${TERMS_URL}" target="_blank" rel="noopener">Terms of use</a>`); })();
 
 const _renderResults = renderResults;

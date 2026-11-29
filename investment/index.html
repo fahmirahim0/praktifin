@@ -5234,10 +5234,11 @@ const CHAPTERS = [
   [4, 'Economic and Industry Analysis'], [5, 'Company Analysis and Valuation'], [6, 'Technical Analysis'],
   [7, 'Bond Analysis and Valuation'], [8, 'Bond and Equity Portfolio Management Strategies'], [9, 'Unit Trust and Warrants'],
   [10, 'Capital Market Theory'], [11, 'Portfolio Selection'], [12, 'Managed Portfolio Performance Measurement']];
-const GUIDE = 'https://fahmirahim0.github.io/praktifin/investment/guide.pdf';
-const REPORT = 'https://fahmirahim0.github.io/praktifin/investment/report.html';
+const PFB = /(^|\.)praktifin\.com$/.test(location.hostname) ? 'https://' + location.hostname + '/' : 'https://fahmirahim0.github.io/praktifin/';
+const GUIDE = PFB + 'investment/guide.pdf';
+const REPORT = PFB + 'investment/report.html';
 const guideLink = (cls, txt) => h('a', { class: cls, href: GUIDE, target: '_blank', rel: 'noopener' }, txt || 'User guide (PDF)');
-const VIDEO = 'https://fahmirahim0.github.io/praktifin/videos/investment.html';
+const VIDEO = PFB + 'videos/investment.html';
 const videoLink = (cls, txt) => h('a', { class: cls, href: VIDEO, target: '_blank', rel: 'noopener' }, txt || 'Video guide');
 const stuLine = () => [S.stu.name, S.stu.id, S.stu.grp].filter(Boolean).join(' · ');
 const fileTag = () => (S.stu.id || S.stu.name.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '')).slice(0, 40);
@@ -5733,7 +5734,7 @@ function renderSignin(m) {
 async function lectGate() {
   const box = $('#lectGate'); if (!box) return;
   if (sessionStorage.getItem('pf-lect-ok') === '1') { S.lect = true; go({ view: 'home' }); return; }
-  if (!SYNC.ENABLED) { box.innerHTML = '<div class="note warnline">Lecturer mode works only on the website link (fahmirahim0.github.io/praktifin/investment), where the lecturer key can be checked.</div>'; return; }
+  if (!SYNC.ENABLED) { box.innerHTML = '<div class="note warnline">Lecturer mode works only on the PraktiFin website (praktifin.com/investment), where the lecturer key can be checked.</div>'; return; }
   box.innerHTML = '<div class="btns"><input id="lectKey" type="password" placeholder="Lecturer key" autocomplete="current-password" class="codein"><button class="btn" id="btnLectGo">Open lecturer mode</button></div><div class="sub" id="lectMsg"></div>';
   const go2 = async () => {
     const k = $('#lectKey').value.trim(), msg = $('#lectMsg'); if (!k) { msg.textContent = 'Type the lecturer key.'; return; }
@@ -6135,7 +6136,7 @@ function renderResults(m) {
 }
 
 // ---------- install as app (website only) ----------
-const ONWEB = /github\.io$|^localhost$/.test(location.hostname) && /\/praktifin\/investment\//.test(location.pathname);
+const ONWEB = /github\.io$|(^|\.)praktifin\.com$|^localhost$/.test(location.hostname) && /\/(praktifin\/)?investment\//.test(location.pathname);
 const STANDALONE = (() => { try { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } })();
 let BIP = null;
 if (ONWEB) {
@@ -6166,7 +6167,7 @@ function renderInstall(m) {
 // - Without an ID, without internet or with "Do not save online", the app works exactly as before.
 // - The working paper never leaves the device.
 const SYNC = (function () {
-  const CFG = Object.assign({ api: 'https://praktifin-api.fahmirahim0.workers.dev', course: 'invest', panel: 'https://fahmirahim0.github.io/praktifin/investment/class.html' }, window.PF_SYNC || {});
+  const CFG = Object.assign({ api: 'https://praktifin-api.fahmirahim0.workers.dev', course: 'invest', panel: PFB + 'investment/class.html' }, window.PF_SYNC || {});
   const ENABLED = ONWEB || !!window.PF_SYNC;
   const SK = 'praktifin-sync-' + CFG.course;
   let Y = { token: '', sid: '', research: null, last: '', skip: '', err: '' };
