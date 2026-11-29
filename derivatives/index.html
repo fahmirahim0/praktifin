@@ -2722,6 +2722,8 @@ function wire() {
 /* ---------------- student sign-in (required before practice) ---------------- */
 const GUIDE_URL = 'https://fahmirahim0.github.io/praktifin/derivatives/guide.pdf';
 const guideLink = (cls) => `<a class="${cls || 'pk'} guide" href="${GUIDE_URL}" target="_blank" rel="noopener">User guide (PDF)</a>`;
+const VIDEO_URL = 'https://fahmirahim0.github.io/praktifin/videos/derivatives.html';
+const videoLink = (cls, txt) => `<a class="${cls || 'pk'} guide" href="${VIDEO_URL}" target="_blank" rel="noopener">${txt || 'Video guide'}</a>`;
 const ID_OK = (v) => { const t = String(v || '').trim(); return !t || /^[A-Za-z0-9\-\/]{3,20}$/.test(t); };
 const signedIn = () => !!(String(STUDENT.name || '').trim().length >= 3 && ID_OK(STUDENT.id));
 function saveStudent() { try { localStorage.setItem('fin549-tut-student', JSON.stringify(STUDENT)); } catch (e) {} }
@@ -2737,7 +2739,7 @@ function welcomeHTML(edit) {
   const v = (k) => esc(STUDENT[k] || '');
   return `<article class="card welcome"><div class="eyebrow">${edit ? 'Edit my details' : 'Before you start'}</div>
   <h2>${edit ? 'Update your details' : 'Welcome to PraktiFin Derivatives'}</h2>
-  ${edit ? '' : `<p class="lbl plain">Type your name to start. It goes on your question PDFs and results file. A student or staff ID and a class are optional: fill them in if your lecturer asks you to submit your results. New here? Read the ${guideLink('inl')} first.</p>`}
+  ${edit ? '' : `<p class="lbl plain">Type your name to start. It goes on your question PDFs and results file. A student or staff ID and a class are optional: fill them in if your lecturer asks you to submit your results. New here? ${videoLink('inl', '&#9654; Watch the video guide')} or read the ${guideLink('inl')} first.</p>`}
   <div class="wfields">
     <div class="f"><label for="w-name">Full name</label><input id="w-name" value="${v('name')}" autocomplete="name" placeholder="Your name"></div>
     <div class="f"><label for="w-id">Student ID <em class="opt">(optional)</em></label><input id="w-id" value="${v('id')}" maxlength="20" placeholder="If your lecturer asks for it"></div>
@@ -2775,7 +2777,7 @@ function lecturerNext() {
 }
 function whoBar() {
   if (ST.lecturer) return `<div class="who lect"><b>Lecturer mode</b><span>Nothing is marked or recorded.</span><span class="lv">${[1, 2, 3].map((l) => `<button type="button" class="pk" data-lv="${l}" aria-pressed="${(ST.lvlL || 1) === l}">Level ${l}</button>`).join('')}</span>${guideLink()}<button type="button" class="pk" id="lect-exit">Exit lecturer mode</button></div>`;
-  return `<div class="who"><span class="wn"><b>${esc(STUDENT.name)}</b>${[STUDENT.id, STUDENT.group].filter(Boolean).map((x) => ' · ' + esc(x)).join('')}</span>${guideLink()}${installable() ? `<button type="button" class="pk" id="who-inst" aria-expanded="${!!ST.instOpen}">Install app</button>` : ''}<button type="button" class="pk" id="who-edit">Edit</button><button type="button" class="pk" id="who-new">Not you? Start as a new user</button><span class="lbl plain" id="who-msg" aria-live="polite"></span></div>`;
+  return `<div class="who"><span class="wn"><b>${esc(STUDENT.name)}</b>${[STUDENT.id, STUDENT.group].filter(Boolean).map((x) => ' · ' + esc(x)).join('')}</span>${guideLink()}${videoLink()}${installable() ? `<button type="button" class="pk" id="who-inst" aria-expanded="${!!ST.instOpen}">Install app</button>` : ''}<button type="button" class="pk" id="who-edit">Edit</button><button type="button" class="pk" id="who-new">Not you? Start as a new user</button><span class="lbl plain" id="who-msg" aria-live="polite"></span></div>`;
 }
 function wireWho() {
   if (ST.lecturer) {

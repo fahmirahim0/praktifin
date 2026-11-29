@@ -5237,6 +5237,8 @@ const CHAPTERS = [
 const GUIDE = 'https://fahmirahim0.github.io/praktifin/investment/guide.pdf';
 const REPORT = 'https://fahmirahim0.github.io/praktifin/investment/report.html';
 const guideLink = (cls, txt) => h('a', { class: cls, href: GUIDE, target: '_blank', rel: 'noopener' }, txt || 'User guide (PDF)');
+const VIDEO = 'https://fahmirahim0.github.io/praktifin/videos/investment.html';
+const videoLink = (cls, txt) => h('a', { class: cls, href: VIDEO, target: '_blank', rel: 'noopener' }, txt || 'Video guide');
 const stuLine = () => [S.stu.name, S.stu.id, S.stu.grp].filter(Boolean).join(' · ');
 const fileTag = () => (S.stu.id || S.stu.name.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '')).slice(0, 40);
 const KEY = 'fin552-lab-progress', SALT = 'FIN552|UiTM|KBM|lab';
@@ -5646,7 +5648,7 @@ function updBar() {
   else if (S.stu) {
     bar.appendChild(h('span', { class: 'who' }, esc(stuLine())));
     bar.appendChild(h('button', { class: 'mini', onclick: () => go({ view: 'signin', edit: true }) }, 'Edit'));
-    const nb = h('button', { class: 'mini', 'data-again': 'Yes, clear and start new', onclick: (ev) => notYou(ev.currentTarget) }, 'Not you? Start as a new student'); bar.appendChild(nb); bar.appendChild(guideLink('mini')); installBtn(bar);
+    const nb = h('button', { class: 'mini', 'data-again': 'Yes, clear and start new', onclick: (ev) => notYou(ev.currentTarget) }, 'Not you? Start as a new student'); bar.appendChild(nb); bar.appendChild(guideLink('mini')); bar.appendChild(videoLink('mini')); installBtn(bar);
   }
   let m = 0, mx = 0; LOGQ().forEach((r) => { m += r.mark; mx += r.max; });
   $('#totBadge').textContent = S.lect ? 'Lecturer' : `Marks: ${fmt(m)} / ${mx}`;
@@ -5698,7 +5700,7 @@ function renderSignin(m) {
   const e = V.edit && S.stu ? S.stu : { name: '', id: '', grp: '' };
   m.appendChild(h('h1', {}, V.edit ? 'Edit your details' : 'Welcome to PraktiFin Investment'));
   m.appendChild(h('div', { class: 'sub' }, 'Self-marking practice in investment and portfolio analysis. Type your name to start; it appears on your results. ID and class are optional.'));
-  if (!V.edit) { const gp = h('p', { class: 'guidep' }, 'New here? '); gp.appendChild(guideLink('guidea', 'Read the User guide first')); gp.appendChild(document.createTextNode(' (PDF, opens in a new tab).')); m.appendChild(gp); }
+  if (!V.edit) { const gp = h('p', { class: 'guidep' }, 'New here? '); gp.appendChild(videoLink('guidea', '\u25B6 Watch the video guide')); gp.appendChild(document.createTextNode(' or ')); gp.appendChild(guideLink('guidea', 'read the User guide (PDF)')); gp.appendChild(document.createTextNode('. Both open in a new tab.')); m.appendChild(gp); }
   const f = h('div', { class: 'signin' });
   f.innerHTML = `<label>Full name<input id="inName" autocomplete="name" value="${esc(e.name)}"></label>
   <label>Student or staff ID <span class="optl">(optional)</span><input id="inId" maxlength="20" autocomplete="off" value="${esc(e.id)}"></label>
