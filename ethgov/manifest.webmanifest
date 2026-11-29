@@ -1,7 +1,7 @@
 {
   "name": "PraktiFin Eth&Gov",
   "short_name": "PraktiFin E&G",
-  "description": "Self-marking practice in ethics and governance (FIN674).",
+  "description": "Self-marking practice in ethics and governance.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

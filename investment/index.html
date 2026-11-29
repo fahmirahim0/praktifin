@@ -5704,7 +5704,7 @@ function renderSignin(m) {
   const f = h('div', { class: 'signin' });
   f.innerHTML = `<label>Full name<input id="inName" autocomplete="name" value="${esc(e.name)}"></label>
   <label>Student or staff ID <span class="optl">(optional)</span><input id="inId" maxlength="20" autocomplete="off" value="${esc(e.id)}"></label>
-  <label>Class or group <span class="optl">(optional)</span><input id="inGrp" maxlength="30" placeholder="e.g. M1BA2723A" value="${esc(e.grp)}"></label><div id="inErr" class="err"></div>`;
+  <label>Class or group <span class="optl">(optional)</span><input id="inGrp" maxlength="30" placeholder="e.g. Group A" value="${esc(e.grp)}"></label><div id="inErr" class="err"></div>`;
   m.appendChild(f);
   if (!V.edit) { const sb = SYNC.welcomeBlock(); if (sb) m.appendChild(sb); }
   const idEl = $('#inId', f); idEl.addEventListener('input', () => { idEl.value = idEl.value.replace(/[^A-Za-z0-9-]/g, '').slice(0, 20); });

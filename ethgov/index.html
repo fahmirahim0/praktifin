@@ -3265,7 +3265,7 @@ const r2 = (x) => Math.round(x * 100) / 100;
 const setMarks = (e) => e.qs.reduce((a, q) => a + qMarks(q), 0);
 function essayPrompt(set, qi, txt) {
   const q = set.qs[qi];
-  return [`You are a patient tutor for a Malaysian university course on ethics and corporate governance in finance (FIN674). The MODEL ANSWER below is the marking guide. Mark my answer out of ${qMarks(q)} using it: I need ${qNeed(q)} points, each worth ${r2(qPer(q))} marks (${r2(qPer(q) * 0.4)} for a clear point, ${r2(qPer(q) * 0.3)} for explaining why or how, ${r2(qPer(q) * 0.3)} for applying a fact from the article). Other relevant points are acceptable if well justified. Tell me my mark, what I did well, and exactly how to improve. Do not rewrite my whole answer for me; ask me one question that helps me improve it. You may reply in Malay or English.`,
+  return [`You are a patient tutor for a Malaysian university course on ethics and corporate governance in finance. The MODEL ANSWER below is the marking guide. Mark my answer out of ${qMarks(q)} using it: I need ${qNeed(q)} points, each worth ${r2(qPer(q))} marks (${r2(qPer(q) * 0.4)} for a clear point, ${r2(qPer(q) * 0.3)} for explaining why or how, ${r2(qPer(q) * 0.3)} for applying a fact from the article). Other relevant points are acceptable if well justified. Tell me my mark, what I did well, and exactly how to improve. Do not rewrite my whole answer for me; ask me one question that helps me improve it. You may reply in Malay or English.`,
     '', 'ARTICLE:', htmlText(set.article.join('\n\n')), '', `QUESTION (${qMarks(q)} marks): ${q.q}`, '', 'MY ANSWER:', txt || '(no answer yet)', '', 'MODEL ANSWER (marking guide):', ...q.model.map((p, k) => `Point ${k + 1}: ${p[0]}. Explain: ${p[1]} Apply: ${p[2]}`), q.note ? 'Note: ' + q.note : ''].join('\n');
 }
 function renderEssays(m) {
@@ -3393,7 +3393,7 @@ function renderSignin(m) {
   const f = h('div', { class: 'signin' });
   f.innerHTML = `<label>Full name<input id="inName" autocomplete="name" value="${esc(e.name)}"></label>
   <label>Student or staff ID <span class="optl">(optional)</span><input id="inId" maxlength="20" autocomplete="off" value="${esc(e.id)}"></label>
-  <label>Class or group <span class="optl">(optional)</span><input id="inGrp" maxlength="30" placeholder="e.g. M1BA2723A" value="${esc(e.grp)}"></label><div id="inErr" class="err"></div>`;
+  <label>Class or group <span class="optl">(optional)</span><input id="inGrp" maxlength="30" placeholder="e.g. Group A" value="${esc(e.grp)}"></label><div id="inErr" class="err"></div>`;
   m.appendChild(f);
   if (!V.edit) { const sb = SYNC.welcomeBlock(); if (sb) m.appendChild(sb); }
   const idEl = $('#inId', f); idEl.addEventListener('input', () => { idEl.value = idEl.value.replace(/[^A-Za-z0-9-]/g, '').slice(0, 20); });

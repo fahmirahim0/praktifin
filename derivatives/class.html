@@ -28,20 +28,20 @@ details summary{cursor:pointer;font-weight:600;color:var(--navy)}
   <section class="card" id="login">
     <h2>Lecturer sign in</h2>
     <p class="muted">Use your lecturer key (from the PraktiFin owner) or the owner's admin key. It is kept only for this browser tab and is never shown to students. Lecturers see only their own class groups. Use of this page follows the <a href="../terms.html" target="_blank" rel="noopener">Terms of use</a>.</p>
-    <div class="row"><select id="course"><option value="deriv">PraktiFin Derivatives (FIN549)</option><option value="invest">PraktiFin Investment (FIN552)</option></select>
+    <div class="row"><select id="course"><option value="deriv">PraktiFin Derivatives</option><option value="invest">PraktiFin Investment</option></select>
       <input id="key" type="password" placeholder="Lecturer key or admin key" autocomplete="current-password" style="min-width:240px"><button class="pri" id="go">Open class progress</button><span class="msg" id="lmsg"></span></div>
   </section>
 
   <section class="card hide" id="classlist">
     <h2>1 · Your class list</h2>
     <p class="muted">Paste your class list (student ID, name and group, one student per line, from iStudent or Excel) or load a CSV file. Names stay in this browser and are <b>never sent</b> to the server. Only the student IDs are sent, to match them with the coded IDs.</p>
-    <textarea id="cl" rows="5" placeholder="2025123456, NUR AISYAH BINTI AHMAD, M1FN7"></textarea>
+    <textarea id="cl" rows="5" placeholder="2025123456, NUR AISYAH BINTI AHMAD, Group A"></textarea>
     <div class="row"><button id="clfile-btn">Load CSV file</button><input type="file" id="clfile" accept=".csv,.txt" hidden><label class="muted"><input type="checkbox" id="clkeep"> Remember this list on this computer</label><button class="pri" id="clgo">Match and show progress</button><span class="msg" id="cmsg"></span></div>
   </section>
 
   <section class="card own hide" id="lectsec"><h2>Lecturer accounts (owner)</h2>
       <p class="muted">Give each lecturer their own key instead of your admin key. A lecturer key opens lecturer mode and Class progress, but only for the class groups and courses you choose. Lecturers cannot export research data, remove student data or create other lecturers. The key is shown only once: send it to the lecturer privately.</p>
-      <div class="row"><input id="lname" placeholder="Lecturer name, e.g. Dr Aminah Salleh" style="min-width:240px"><input id="lgroups" placeholder="Class groups, e.g. NBF7M, NBF7N" style="min-width:220px"><label class="muted"><input type="checkbox" class="lc" value="deriv" checked> Derivatives</label><label class="muted"><input type="checkbox" class="lc" value="invest"> Investment</label><button class="pri" id="lcreate">Create key</button><span class="msg" id="lmsg2"></span></div>
+      <div class="row"><input id="lname" placeholder="Lecturer name, e.g. Dr Aminah Salleh" style="min-width:240px"><input id="lgroups" placeholder="Class groups, e.g. Group A, Group B" style="min-width:220px"><label class="muted"><input type="checkbox" class="lc" value="deriv" checked> Derivatives</label><label class="muted"><input type="checkbox" class="lc" value="invest"> Investment</label><button class="pri" id="lcreate">Create key</button><span class="msg" id="lmsg2"></span></div>
       <div id="lnew" class="hide" style="margin-top:10px;padding:12px;border:1px solid var(--gold);background:var(--gold-soft);border-radius:10px"></div>
       <div class="tw" style="margin-top:12px"><table id="ltbl"></table></div>
     </section>
