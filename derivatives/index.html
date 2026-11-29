@@ -6292,4 +6292,111 @@ window.addEventListener('appinstalled', () => { window.__instPrompt = null; ST.i
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 
 </script>
+<!-- PraktiFin feedback widget (added 29 Nov 2026) -->
+<style id="pffb-style">
+#pffb-btn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9998;background:#1F2A44;color:#fff;border:2px solid #C9A227;border-radius:999px;padding:8px 14px;font:600 14px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.18);cursor:pointer;opacity:.92}
+#pffb-btn:hover{opacity:1}
+#pffb-bg{position:fixed;inset:0;z-index:9999;background:rgba(15,20,35,.55);display:none;align-items:center;justify-content:center;padding:16px}
+#pffb-bg.on{display:flex}
+#pffb-box{background:#fff;color:#1F2A44;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:14px;border-top:5px solid #C9A227;padding:20px 22px;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+#pffb-box h3{margin:0 0 4px;font-size:20px}
+#pffb-box .pffb-sub{color:#667085;font-size:13.5px;margin:0 0 14px}
+#pffb-box label.pffb-l{display:block;font-weight:600;margin:12px 0 6px}
+#pffb-box .pffb-opt{color:#667085;font-weight:400;font-size:13px}
+#pffb-box textarea,#pffb-box input[type=email]{width:100%;box-sizing:border-box;border:1px solid #d0d5dd;border-radius:8px;padding:9px 11px;font:inherit;color:inherit}
+#pffb-box textarea{min-height:90px;resize:vertical}
+.pffb-roles{display:flex;gap:8px;flex-wrap:wrap}
+.pffb-roles button,.pffb-stars button{border:1px solid #d0d5dd;background:#fff;border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer;color:#1F2A44}
+.pffb-roles button[aria-pressed=true]{background:#1F2A44;color:#fff;border-color:#1F2A44}
+.pffb-stars{display:flex;gap:4px}
+.pffb-stars button{font-size:22px;line-height:1;padding:4px 8px;color:#c9ccd3}
+.pffb-stars button.on{color:#C9A227;border-color:#C9A227}
+.pffb-hp{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
+.pffb-row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.pffb-row button{border-radius:8px;padding:9px 16px;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer}
+#pffb-send{background:#C9A227;color:#1F2A44;border:0}
+#pffb-cancel{background:#fff;color:#1F2A44;border:1px solid #1F2A44}
+#pffb-msg{margin-top:10px;font-size:14px}
+#pffb-msg.err{color:#b42318}
+#pffb-msg.ok{color:#067647}
+.pffb-note{color:#667085;font-size:12.5px;margin-top:12px}
+@media print{#pffb-btn,#pffb-bg{display:none!important}}
+</style>
+<script id="pffb-script">
+(function () {
+  var APP = 'deriv';
+  var URL_ = 'https://praktifin-feedback.fahmirahim0.workers.dev/feedback';
+  if (document.getElementById('pffb-btn')) return;
+  function el(t, a, h) { var e = document.createElement(t); for (var k in (a || {})) e.setAttribute(k, a[k]); if (h != null) e.innerHTML = h; return e; }
+  function ver() {
+    try { var v = document.getElementById('appVer'); var m = v && v.textContent.match(/(\d+(?:\.\d+)+)/); if (m) return m[1]; } catch (e) {}
+    try { var t = document.body.innerText.match(/Version\s+(\d+(?:\.\d+)+)/); if (t) return t[1]; } catch (e) {}
+    return '';
+  }
+  function where() {
+    var h = document.querySelector('main h1, main h2, .main h1, .main h2, h1, h2');
+    return h ? h.textContent.replace(/\s+/g, ' ').trim().slice(0, 80) : '';
+  }
+  var btn = el('button', { id: 'pffb-btn', type: 'button', 'aria-haspopup': 'dialog' }, '&#128172; Feedback');
+  var bg = el('div', { id: 'pffb-bg', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pffb-h' });
+  bg.innerHTML =
+    '<div id="pffb-box">' +
+    '<h3 id="pffb-h">Help us improve PraktiFin</h3>' +
+    '<p class="pffb-sub">Tell the PraktiFin team what to fix or add. You may write in English or Bahasa Melayu.</p>' +
+    '<label class="pffb-l">I am a</label>' +
+    '<div class="pffb-roles"><button type="button" data-r="student" aria-pressed="false">Student</button><button type="button" data-r="lecturer" aria-pressed="false">Lecturer</button><button type="button" data-r="other" aria-pressed="false">Other</button></div>' +
+    '<label class="pffb-l">Overall rating <span class="pffb-opt">(optional)</span></label>' +
+    '<div class="pffb-stars">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-s="' + n + '" aria-label="' + n + ' out of 5">&#9733;</button>'; }).join('') + '</div>' +
+    '<label class="pffb-l" for="pffb-imp">What should we improve?</label>' +
+    '<textarea id="pffb-imp" maxlength="3000" placeholder="A wrong answer, something confusing, a feature you need, a chapter to add..."></textarea>' +
+    '<label class="pffb-l" for="pffb-help">What helps you most? <span class="pffb-opt">(optional)</span></label>' +
+    '<textarea id="pffb-help" maxlength="2000" style="min-height:60px"></textarea>' +
+    '<label class="pffb-l" for="pffb-email">Your email, if you would like a reply <span class="pffb-opt">(optional)</span></label>' +
+    '<input id="pffb-email" type="email" maxlength="254" autocomplete="email">' +
+    '<div class="pffb-hp"><label>Website<input id="pffb-web" tabindex="-1" autocomplete="off"></label></div>' +
+    '<div id="pffb-msg" aria-live="polite"></div>' +
+    '<div class="pffb-row"><button type="button" id="pffb-cancel">Close</button><button type="button" id="pffb-send">Send feedback</button></div>' +
+    '<p class="pffb-note">Your feedback goes to the PraktiFin team at Universiti Teknologi MARA. Please do not include your PIN, password or other private details. Your email is used only to reply to you.</p>' +
+    '</div>';
+  function add() { document.body.appendChild(btn); document.body.appendChild(bg); }
+  if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+  var role = '', stars = 0, last = null;
+  function $(id) { return document.getElementById(id); }
+  function msg(t, c) { var m = $('pffb-msg'); m.textContent = t; m.className = c || ''; }
+  function open() {
+    last = document.activeElement; bg.classList.add('on'); msg('');
+    $('pffb-send').disabled = false; setTimeout(function () { $('pffb-imp').focus(); }, 50);
+  }
+  function close() { bg.classList.remove('on'); if (last && last.focus) last.focus(); }
+  btn.addEventListener('click', open);
+  bg.addEventListener('click', function (e) {
+    if (e.target === bg || e.target.id === 'pffb-cancel') return close();
+    var r = e.target.closest('[data-r]');
+    if (r) { role = r.getAttribute('data-r'); bg.querySelectorAll('[data-r]').forEach(function (b) { b.setAttribute('aria-pressed', b === r ? 'true' : 'false'); }); }
+    var s = e.target.closest('[data-s]');
+    if (s) { stars = +s.getAttribute('data-s'); bg.querySelectorAll('[data-s]').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-s') <= stars); }); }
+    if (e.target.id === 'pffb-send') send();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && bg.classList.contains('on')) close(); });
+  function send() {
+    var imp = $('pffb-imp').value.trim();
+    if (imp.length < 3) { msg('Please write what we should improve.', 'err'); $('pffb-imp').focus(); return; }
+    var b = $('pffb-send'); b.disabled = true; msg('Sending...');
+    fetch(URL_, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ app: APP, version: ver(), role: role || 'other', rating: stars, improve: imp, helpful: $('pffb-help').value.trim(), email: $('pffb-email').value.trim(), page: where(), website: $('pffb-web').value })
+    }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+      .then(function (x) {
+        if (x.j && x.j.ok) {
+          msg('Thank you! Your feedback has been sent to the PraktiFin team.', 'ok');
+          $('pffb-imp').value = ''; $('pffb-help').value = '';
+          setTimeout(close, 2200);
+        } else if (x.s === 429) { msg('You have sent several messages in a short time. Please try again in a few minutes.', 'err'); b.disabled = false; }
+        else { msg('Sorry, it could not be sent. Please try again.', 'err'); b.disabled = false; }
+      })
+      .catch(function () { msg('Could not send. Check your internet connection and try again.', 'err'); b.disabled = false; });
+  }
+})();
+</script>
+
 </body></html>
