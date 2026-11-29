@@ -4,7 +4,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PraktiFin · Self-marking practice for finance courses</title>
 <meta name="description" content="PraktiFin: self-marking practice apps for university finance courses, built on the step methods taught in class.">
-<link rel="icon" type="image/png" href="derivatives/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1f2a44">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PraktiFin">
+<meta property="og:title" content="PraktiFin · Self-marking practice for finance students">
+<meta property="og:description" content="Free practice apps for Derivatives, Investment and Ethics &amp; Governance, with instant marking and step by step solutions.">
+<meta property="og:url" content="https://praktifin.com/">
+<meta property="og:image" content="https://praktifin.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://praktifin.com/og.png">
 <style>
 :root{--navy:#1f2a44;--gold:#c9a227;--ink:#1f2937;--quiet:#6b7280;--line:#e5e7eb;--bg:#f7f8fa}
 *{box-sizing:border-box}
@@ -14,6 +27,10 @@ header{background:var(--navy);color:#fff;border-bottom:4px solid var(--gold)}
 .top{padding:44px 0 40px}
 .brand{font-size:40px;font-weight:700;letter-spacing:-.5px;margin:0}
 .brand span{color:var(--gold)}
+.brandrow{display:flex;align-items:center;gap:16px}
+.brandrow img{width:64px;height:64px;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.card h3{display:flex;align-items:center;gap:12px}
+.card h3 img{width:44px;height:44px;border-radius:10px;flex:none}
 .tag{font-size:18px;opacity:.9;margin:8px 0 0}
 main{padding:36px 0 24px}
 h2{font-size:20px;margin:0 0 14px;color:var(--navy)}
@@ -36,26 +53,26 @@ footer{color:var(--quiet);font-size:13px;padding:24px 0 40px;border-top:1px soli
 </head>
 <body>
 <header><div class="wrap top">
-  <h1 class="brand">Prakti<span>Fin</span></h1>
+  <div class="brandrow"><img src="icon-192.png" alt=""><h1 class="brand">Prakti<span>Fin</span></h1></div>
   <p class="tag">Self-marking practice for university finance courses, built on the step methods taught in class.</p>
 </div></header>
 <main class="wrap">
   <h2>Modules</h2>
   <div class="grid">
     <div class="card">
-      <h3>PraktiFin Investment</h3>
+      <h3><img src="investment/icon-192.png" alt="">PraktiFin Investment</h3>
       <div class="code">Investment and Portfolio Analysis · Chapters 1 to 12</div>
       <p>Securities markets, return and risk, portfolio theory, economic and industry analysis, company valuation, technical analysis, bonds, portfolio strategies, unit trusts and warrants, capital market theory, portfolio selection and performance measurement. 1,200 MCQ and adaptive case questions with full worked answers.</p>
       <div class="btns"><a class="btn gold" href="investment/">Open the app</a><a class="btn ghost" href="investment/guide.pdf" target="_blank" rel="noopener">User guide (PDF)</a><a class="btn ghost" href="videos/investment.html">&#9654; Video guide</a></div>
     </div>
     <div class="card">
-      <h3>PraktiFin Derivatives</h3>
+      <h3><img src="derivatives/icon-192.png" alt="">PraktiFin Derivatives</h3>
       <div class="code">Malaysian futures and options · FCPO, FKLI, FKLM, FKB3, FMG5, SSF, OKLI and stock options</div>
       <p><b>Part 1 Theory:</b> MCQ and True/False questions by chapter with explanations, plus a timed mock test. <b>Part 2 Calculation and case:</b> hedging, speculation, spreading, arbitrage and the FKLI inter-market spread, and options concepts, premium, basic and synthetic strategies with payoff tables and diagrams. 28 question sets, unlimited new questions at three levels and full worked answers.</p>
       <div class="btns"><a class="btn gold" href="derivatives/">Open the app</a><a class="btn ghost" href="derivatives/guide.pdf" target="_blank" rel="noopener">User guide (PDF)</a><a class="btn ghost" href="videos/derivatives.html">&#9654; Video guide</a></div>
     </div>
     <div class="card">
-      <h3>PraktiFin Eth&amp;Gov</h3>
+      <h3><img src="ethgov/icon-192.png" alt="">PraktiFin Eth&amp;Gov</h3>
       <div class="code">Ethics and Governance · Chapters 1 to 7</div>
       <p>Corporate governance and agency theory, international developments, the Malaysian Code on Corporate Governance, codes of ethics, ethics versus morality, accountability and integrity, and financial reporting standards. 1,540 MCQ (including quizzes on the lecture slides), Quick Drills, a Case Lab with unlimited new cases, Red Flag Hunts, ethical dilemmas, a Part B Essay Trainer with 13 news-style article sets and a timed mock test.</p>
       <div class="btns"><a class="btn gold" href="ethgov/">Open the app</a><a class="btn ghost" href="ethgov/guide.pdf" target="_blank" rel="noopener">User guide (PDF)</a><a class="btn ghost" href="videos/ethgov.html">&#9654; Video guide</a></div>
