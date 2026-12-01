@@ -732,6 +732,17 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     return { t, rows };
   }
 
+  /* Exam method used in the lecture slides: 1 month = 30 days, count every month from the start month to the end
+     (contract) month, both included. t = number of months x 30. */
+  function examDays(start, expiry) {
+    const [y1, m1] = start.split('-').map(Number), [y2, m2] = expiry.split('-').map(Number);
+    const n = (y2 * 12 + m2) - (y1 * 12 + m1) + 1, rows = [];
+    if (!(n >= 1)) return { t: NaN, rows, n };
+    let y = y1, m = m1;
+    for (let k = 0; k < n; k++) { rows.push([`${MONTHS[m - 1]} ${y}${k === 0 ? ' (start month)' : ''}${k === n - 1 ? ' (end month)' : ''}`, '1 month = 30 days', 30]); m++; if (m > 12) { m = 1; y++; } }
+    return { t: n * 30, rows, n };
+  }
+
   function swapMini(o) {
     return JSON.parse(JSON.stringify(o).replace(/FKLI/g, 'FKLM').replace(/× RM 50(?![\d,.])/g, '× RM 10'));
   }
@@ -974,8 +985,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   function arbitrageCore(c, i) {
     const steps = [];
     if (c === 'FKB3') return arbFKB3(i);
-    const d = daysToMaturity(i.start, i.expiry), t = d.t;
-    steps.push({ title: `Step 1: Calculate number of days to maturity of ${c} contract`, table: { head: ['Month', 'Calculation', 'Number of days'], rows: [...d.rows.map(r => [r[0], r[1], num(r[2])]), ['Number of days to maturity', '', num(t) + ' days']] } });
+    const ex = i.tMode === 'exam', d = ex ? examDays(i.start, i.expiry) : daysToMaturity(i.start, i.expiry), t = d.t;
+    steps.push(ex
+      ? { title: `Step 1: Calculate number of days to maturity of ${c} contract (exam method)`, lines: ['Assumption: 1 month = 30 days. The arbitrage starts in the start month and is closed in the end month (the contract month).', `Start month = ${d.rows.length ? d.rows[0][0].replace(' (start month)', '').replace(' (end month)', '') : ''}, end month = ${d.rows.length ? d.rows[d.rows.length - 1][0].replace(' (start month)', '').replace(' (end month)', '') : ''}: ${num(d.n)} month${d.n === 1 ? '' : 's'}`, `t = ${num(d.n)} × 30 = ${num(t)} days`], table: { head: ['Month', 'Assumption', 'Number of days'], rows: [...d.rows.map(r => [r[0], r[1], num(r[2])]), ['Number of days to maturity', '', num(t) + ' days']] } }
+      : { title: `Step 1: Calculate number of days to maturity of ${c} contract`, table: { head: ['Month', 'Calculation', 'Number of days'], rows: [...d.rows.map(r => [r[0], r[1], num(r[2])]), ['Number of days to maturity', '', num(t) + ' days']] } });
+    if (ex && c === 'FCPO' && i.cMonth) steps.push({ title: 'Storage cost per year', lines: ['Storage cost per year = Storage cost per month × 12', `= ${RM(i.cMonth)} × 12 = ${RM(i.c)} per tonne per year`] });
     if (c === 'FCPO') {
       const S = +i.S, FP = +i.FP, r = i.r / 100, cs = +i.c, q = +i.qty;
       const fv = r2(S * (1 + r * t / 365) + cs * t / 365);
@@ -1101,7 +1115,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     return { title: (over ? 'Over-priced' : 'Under-priced') + ' FKB3 Arbitrage', steps, result: { fv: fv.price, fvRate: fv.rateR, decision: over ? 'over' : 'under', net } };
   }
 
-  const api = { C, MONTHS, r2, num, RM, P, futPL, daysToMaturity, hedge, speculate, spread, intermarket, arbitrage, fkb3FV };
+  const api = { C, MONTHS, r2, num, RM, P, futPL, daysToMaturity, examDays, hedge, speculate, spread, intermarket, arbitrage, fkb3FV };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -1472,7 +1486,7 @@ function noteSpread(B) {
 
 /* =================================== ARBITRAGE FCPO =================================== */
 function buildArb(s) {
-  const res = E.arbitrage('FCPO', { start: s.start, expiry: s.expiry, monthName: s.month, qty: s.qty, S: s.S, FP: s.FP, r: s.r, c: s.c });
+  const res = E.arbitrage('FCPO', { start: s.start, expiry: s.expiry, monthName: s.month, qty: s.qty, S: s.S, FP: s.FP, r: s.r, c: s.c, tMode: s.tMode, cMonth: s.tMode === 'exam' && s.c % 12 === 0 ? s.c / 12 : 0 });
   const x = res.result, t = x.t, cc = x.decision === 'cc', q = s.qty, nf = Math.floor(q / 25), borrow = E.r2(s.S * q);
   const R = seeded(hashSeed('A' + s.id) * 7919);
   const mcq = (correct, wrong) => { const opts = shuffle([{ t: correct, ok: true }, ...wrong.map((y) => ({ t: y, ok: false }))], R); return { opts: opts.map((o) => o.t), a: opts.findIndex((o) => o.ok) }; };
@@ -3979,6 +3993,96 @@ renderAnswers = function (B) {
   return h.replace(/<p class="lbl plain">Outside the table[\s\S]*?<\/p>/, '<p class="lbl plain">Choose one answer for each decision. For figures, type the number only; type a loss with a minus sign. Ringgit amounts are accepted within ±RM1.</p>');
 };
 
+/* =================================== ARBITRAGE DAY COUNT: EXAM AND MARKET METHODS ===================================
+   Fahmi, 1 Dec 2026. The lecture slides (Arbitraging with CPO Futures) simplify t for exercises, tests and exams:
+   1 month = 30 days, the arbitrage starts in the start month and closes in the end month (the contract month),
+   t = number of months from start month to end month, both included, x 30. The market (industry) method counts
+   actual calendar days to the expiry date. Both are offered for FCPO, FKLI, FKLM and SSF arbitrage; the exam method
+   is shown first. FKB3 arbitrage uses its own day counts and is not affected. */
+const ARBM = (() => {
+  const KEY = 'praktifin-arb-mode';
+  let mode = 'exam';
+  try { const v = localStorage.getItem(KEY); if (v === 'exam' || v === 'market') mode = v; } catch (e) {}
+  return {
+    get mode() { return mode; },
+    set(v) { mode = v === 'market' ? 'market' : 'exam'; try { localStorage.setItem(KEY, mode); } catch (e) {} },
+    applies: (key) => /\|arb$/.test(key || '') && !/^FKB3\|/.test(key) && TOPICS[key] && TOPICS[key].c !== 'FKB3'
+  };
+})();
+const ARBM_MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const arbmMonth = (iso) => { const [y, m] = String(iso || '').split('-').map(Number); return y && m ? `${ARBM_MON[m - 1]} ${y}` : ''; };
+const arbmHints = {
+  exam: 'Exam method: 1 month = 30 days. Count every month from the start month to the end month (the contract month), both included, then t = number of months × 30.',
+  market: {
+    FCPO: 'Market method: days left in the start month (days in month − start date) + days of every full month in between + 15 (FCPO matures on the 15th of the contract month).',
+    other: 'Market method: days left in the start month (days in month − start date) + days of every full month in between + the maturity day.'
+  }
+};
+
+/* the two lecture-slide cases (April start, May FCPO, 250 tonnes), as bank items */
+(function () {
+  const t = TOPICS['FCPO|arb'];
+  if (!t || !Array.isArray(t.bank) || t.bank.some((s) => s.id === 'S01')) return;
+  const base = { who: 'a professional arbitrageur', start: '2020-04-15', expiry: '2020-05-15', month: 'May', qty: 250, S: 1175, r: 5.5, c: 144, today: '15 April 2020', book: 'Lecture slide example' };
+  t.bank.push(Object.assign({}, base, { firm: 'Lestari Palm Arbitrage', FP: 1265, id: 'S01' }));
+  t.bank.push(Object.assign({}, base, { firm: 'Lestari Palm Arbitrage', FP: 1180, id: 'S02' }));
+})();
+
+/* every non-FKB3 arbitrage topic builds with the chosen day-count method */
+Object.keys(TOPICS).filter((k) => ARBM.applies(k)).forEach((k) => {
+  const t = TOPICS[k], orig = t.build;
+  if (t._arbmWrapped) return;
+  t._arbmWrapped = true;
+  t.build = function (s) {
+    const s2 = Object.assign({}, s, { tMode: ARBM.mode });
+    const q1 = (t.Q || []).find((q) => q.id === 'q1');
+    if (q1) {
+      q1.label = ARBM.mode === 'exam' ? 'Number of days to maturity (t), exam method: months × 30' : 'Number of days to maturity (t), market method: actual days';
+      q1.hint = ARBM.mode === 'exam' ? arbmHints.exam : t.c === 'FCPO' ? arbmHints.market.FCPO : arbmHints.market.other;
+    }
+    return orig.call(this, s2);
+  };
+});
+
+function arbmBar(B) {
+  const ex = ARBM.mode === 'exam', s = B.s, n = (() => { const d = E.examDays ? E.examDays(s.start, s.expiry) : null; return d ? d.n : 0; })();
+  const note = ex
+    ? `<b>Exam method</b> (as in the lecture slides): the arbitrage starts in <b>${esc(arbmMonth(s.start))}</b> and is closed in <b>${esc(arbmMonth(s.expiry))}</b>, the month of the ${esc(s.month)} contract. Take 1 month = 30 days and count every month from the start month to the end month, both included.`
+    : `<b>Market method</b> (industry practice): count the actual calendar days from <b>${esc(s.today)}</b> to the expiry date of the ${esc(s.month)} contract${B.c === 'FCPO' ? ' (the 15th of the contract month)' : ''}.`;
+  return `<div class="card arbm noprint" role="group" aria-label="Day count method for t">
+  <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><span class="lbl">Day count for t:</span>
+  <button type="button" class="pk" data-arbm="exam" aria-pressed="${ex}">Exam method (months × 30)</button>
+  <button type="button" class="pk" data-arbm="market" aria-pressed="${!ex}">Market method (actual days)</button></div>
+  <p class="lbl plain" style="margin:8px 0 0">${note}${n && ex ? '' : ''}</p></div>`;
+}
+const _renderQuestionARBM = renderQuestion;
+renderQuestion = function (B) {
+  let h = _renderQuestionARBM(B);
+  if (!ARBM.applies(ST.topic) || !B || !B.s || !B.s.start) return h;
+  const s = B.s;
+  if (ARBM.mode === 'exam') {
+    const startM = arbmMonth(s.start), endM = arbmMonth(s.expiry);
+    /* replace the exact maturity date with the arbitrage period, as the slides do */
+    h = h.replace(new RegExp(`The ${s.month} contract matures on the 15th of ${s.month}\\.`, 'g'), `The arbitrage starts in ${startM} and is closed in ${endM}, the month of the ${s.month} contract.`)
+      .replace(new RegExp(`15th of ${s.month}`, 'g'), `${startM} to ${endM}`)
+      .replace(/Use a 365-day year\./g, 'Use a 365-day year, and take 1 month = 30 days for t.');
+    if (B.c === 'FCPO' && s.c % 12 === 0) h = h.split(`${RM(s.c)} per tonne per year`).join(`${RM(s.c / 12)} per tonne per month`).split(`${RM(s.c)}</b> per tonne per year`).join(`${RM(s.c / 12)}</b> per tonne per month`);
+    h = h.replace(/(Maturity of (?:the )?[A-Za-z]+ FCPO(?: contract)?)/g, 'Arbitrage period (start and end month)');
+  }
+  return arbmBar(B) + h;
+};
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-arbm]');
+  if (!b || !ARBM.applies(ST.topic) || !ST.B || !ST.B.s) return;
+  if (b.dataset.arbm === ARBM.mode) return;
+  ARBM.set(b.dataset.arbm);
+  const s = ST.B.s;
+  ST.B = T().build(s); ST.B.c = T().c;
+  ST.ans = {}; ST.phase = 'ans'; ST.first = null; ST.second = null; ST.moved = null;
+  render();
+});
+(function () { const st = document.createElement('style'); st.textContent = '.arbm{padding:10px 14px;margin-bottom:10px;border-left:4px solid #C9A227}.arbm .pk[aria-pressed="true"]{background:#1F2A44;color:#fff;border-color:#1F2A44}'; document.head.appendChild(st); })();
+
 /* ================= PART 1: THEORY QUESTION BANK =================
    Source: Malaysian Derivatives textbook (Chapters 1 to 12, 2026) and the Chapter 12 slides.
    Conventions: basis = spot - futures (as in the textbook). FCPO 25 tonnes, FKLI RM50 per point.
@@ -6090,7 +6194,7 @@ AG.reset = function () { SYNC.signout(); return _resetSy.apply(this, arguments);
       These are event rows in the sync stream; they never count in marks, history, levels or the CSV.
    4) Version number in the footer.
 ================================================================================================== */
-const APP_VERSION = 'Version 3.6.1 · 27 Nov 2026';
+const APP_VERSION = 'Version 3.7 · 1 Dec 2026';
 const FAIR = (function () {
   const LKEY = 'pf-lect-' + SYNC.CFG.course;
   const pad = (n) => String(n).padStart(2, '0');

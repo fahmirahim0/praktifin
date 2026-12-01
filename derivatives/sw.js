@@ -1,5 +1,5 @@
 /* PraktiFin Derivatives: offline support. Pages are fetched fresh when online (so updates show at once) and served from the cache when offline. */
-const CACHE = 'praktifin-derivatives-v2';
+const CACHE = 'praktifin-derivatives-v3';
 const CORE = ['./', 'index.html', 'guide.pdf', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(CORE.map((u) => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
